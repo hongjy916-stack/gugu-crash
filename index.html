@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>구구 크래쉬 – Gugu Crash</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a0a10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="구구크래쉬">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('sw.js');
+    });
+  }
+</script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg:     #0a0a10;
+  --s1:     #12121c;
+  --s2:     #1a1a28;
+  --bdr:    #252538;
+  --gold:   #ffcc00;
+  --org:    #ff6b35;
+  --teal:   #4ecdc4;
+  --grn:    #52e394;
+  --red:    #ff5f6d;
+  --ylw:    #ffe066;
+  --txt:    #f0f0f8;
+  --muted:  #6b6b90;
+  --r:      16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--txt)}
+body{display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:14px 12px 40px}
+
+.hide{display:none!important}
+.screen{width:100%;max-width:480px;display:flex;flex-direction:column;align-items:center;gap:14px}
+
+/* LOGO */
+.logo-wrap{text-align:center;padding-top:4px}
+.logo-title{font-size:2.3rem;font-weight:900;letter-spacing:-1px;line-height:1}
+.logo-gugu{color:var(--gold)}
+.logo-crash{color:var(--org)}
+.logo-en{font-size:.7rem;letter-spacing:4px;color:var(--muted);margin-top:4px;text-transform:uppercase}
+
+/* CARD */
+.card{background:var(--s2);border:1px solid var(--bdr);border-radius:var(--r);width:100%}
+.card-head{padding:12px 16px 9px;font-size:.68rem;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--bdr)}
+.card-body{padding:14px 16px}
+
+/* BUTTONS */
+.btn{border:none;border-radius:12px;font-family:'Noto Sans KR',sans-serif;font-weight:700;cursor:pointer;transition:.15s}
+.btn-gold{background:linear-gradient(135deg,#ffcc00,#ff9500);color:#111;padding:13px 0;width:100%;font-size:1rem;box-shadow:0 4px 18px rgba(255,204,0,.28)}
+.btn-gold:active{filter:brightness(.9)}
+.btn-ghost{background:transparent;border:1.5px solid var(--bdr);color:var(--muted);font-size:.83rem;padding:9px 16px;border-radius:10px}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-sm{font-size:.76rem;padding:6px 13px;border-radius:8px}
+
+/* TEXT INPUT */
+.txt-inp{background:var(--s1);border:1.5px solid var(--bdr);border-radius:10px;padding:11px 14px;font-family:'Noto Sans KR',sans-serif;font-size:.93rem;color:var(--txt);outline:none;width:100%;transition:.2s}
+.txt-inp:focus{border-color:var(--gold)}
+
+/* ── HOME ── */
+.friend-add-row{display:grid;grid-template-columns:1fr auto;gap:8px}
+.friend-card{background:var(--s1);border:1.5px solid var(--bdr);border-radius:13px;padding:13px 15px;cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.friend-card:hover{border-color:var(--gold);transform:translateX(3px)}
+.friend-name{font-weight:700;font-size:.97rem}
+.friend-meta{font-size:.7rem;color:var(--muted);margin-top:3px}
+.friend-coins{display:flex;align-items:center;gap:4px;font-family:'Space Mono',monospace;font-weight:700;color:var(--gold);font-size:.9rem}
+.friend-stage{font-size:.65rem;color:var(--teal);background:rgba(78,205,196,.12);border-radius:6px;padding:2px 7px}
+.no-friends{text-align:center;color:var(--muted);font-size:.83rem;padding:22px 0}
+
+/* ── PROFILE ── */
+.profile-hero{background:linear-gradient(135deg,var(--s2),#1a1228);border:1px solid var(--bdr);border-radius:var(--r);padding:20px 16px;width:100%;text-align:center}
+.p-avatar{font-size:2.2rem;margin-bottom:4px}
+.p-name{font-size:1.3rem;font-weight:900}
+.p-coins{font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--gold);margin-top:5px}
+.p-cash{font-size:.7rem;color:var(--muted);margin-top:2px}
+
+.stage-grid{display:flex;flex-direction:column;gap:8px;width:100%}
+.stage-btn{background:var(--s1);border:1.5px solid var(--bdr);border-radius:13px;padding:14px 15px;cursor:pointer;transition:.18s;display:flex;align-items:center;justify-content:space-between}
+.stage-btn:hover{border-color:var(--gold);background:rgba(255,204,0,.04)}
+.stage-btn:active{transform:scale(.98)}
+.stage-name{font-weight:700;font-size:.92rem}
+.stage-desc{font-size:.68rem;color:var(--muted);margin-top:3px}
+.stage-badge{font-size:.62rem;border-radius:6px;padding:3px 9px;font-weight:700;white-space:nowrap}
+.badge-done{background:rgba(82,227,148,.15);color:var(--grn)}
+.badge-open{background:rgba(255,204,0,.12);color:var(--gold)}
+
+/* ── GAME ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;width:100%;padding:2px 0}
+.g-user{font-size:.78rem;color:var(--muted);font-weight:500;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coin-live{display:flex;align-items:center;gap:4px;font-family:'Space Mono',monospace;font-weight:700;font-size:.92rem;color:var(--gold);flex-shrink:0}
+.coin-bump{animation:cbump .28s ease}
+@keyframes cbump{0%{transform:scale(1)}50%{transform:scale(1.55)}100%{transform:scale(1)}}
+
+.prog-wrap{width:100%;height:5px;background:var(--bdr);border-radius:999px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--org));border-radius:999px;transition:width .3s ease}
+
+.enc-banner{width:100%;text-align:center;font-size:.82rem;font-weight:500;color:var(--teal);background:rgba(78,205,196,.07);border:1px solid rgba(78,205,196,.18);border-radius:10px;padding:8px 12px}
+
+/* QUESTION CARD */
+.q-card{background:var(--s2);border:1.5px solid var(--bdr);border-radius:18px;padding:20px 18px 16px;width:100%;text-align:center}
+.q-meta{font-size:.68rem;color:var(--muted);margin-bottom:8px;letter-spacing:1px}
+.q-text{font-family:'Space Mono',monospace;font-size:2.5rem;font-weight:700;color:var(--txt)}
+.q-text .hl{color:var(--gold)}
+.timer-wrap{margin-top:10px;height:5px;background:var(--bdr);border-radius:999px;overflow:hidden}
+.timer-bar{height:100%;border-radius:999px;transition:width .08s linear,background .5s}
+.hint-msg{font-size:.75rem;color:var(--ylw);min-height:18px;margin-top:8px;transition:.3s}
+
+/* MATRIX */
+.matrix-wrap{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.matrix-label{font-size:.7rem;color:var(--muted)}
+.matrix-grid{display:grid;gap:3px}
+.m-cell{width:20px;height:20px;border-radius:4px;background:rgba(255,204,0,.15);border:1px solid rgba(255,204,0,.3);display:flex;align-items:center;justify-content:center;font-size:.5rem;color:var(--gold);font-weight:700}
+
+/* DISPLAY INPUT (read-only, shows typed digits) */
+.ans-display{background:var(--s1);border:2px solid var(--bdr);border-radius:13px;padding:14px 0;font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:var(--txt);text-align:center;width:100%;min-height:58px;transition:.2s;letter-spacing:2px}
+.ans-display.ok{border-color:var(--grn);background:rgba(82,227,148,.06);color:var(--grn)}
+.ans-display.bad{border-color:var(--red);background:rgba(255,95,109,.06);color:var(--red)}
+.ans-display.empty{color:var(--muted)}
+
+/* NUMPAD */
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;width:100%}
+.nk{background:var(--s2);border:1.5px solid var(--bdr);border-radius:12px;padding:15px 0;font-family:'Space Mono',monospace;font-size:1.3rem;font-weight:700;color:var(--txt);cursor:pointer;transition:.1s;text-align:center;user-select:none;-webkit-user-select:none}
+.nk:active,.nk.pressed{background:rgba(255,204,0,.18);border-color:var(--gold);color:var(--gold);transform:scale(.92)}
+.nk.nk-del{color:var(--red);background:rgba(255,95,109,.08);border-color:rgba(255,95,109,.25);font-size:1rem}
+.nk.nk-del:active{background:rgba(255,95,109,.22)}
+.nk.nk-enter{background:linear-gradient(135deg,var(--gold),#ff9500);color:#111;border-color:var(--gold);font-size:.95rem;font-family:'Noto Sans KR',sans-serif}
+.nk.nk-enter:active{filter:brightness(.88)}
+
+/* FEEDBACK */
+.fb-row{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:.8rem;min-height:20px}
+.fb-l{font-weight:600}
+.fb-r{font-family:'Space Mono',monospace;font-size:.73rem;color:var(--muted)}
+
+/* COIN FLOAT */
+.coin-float{position:fixed;font-size:1rem;font-weight:700;color:var(--gold);font-family:'Space Mono',monospace;pointer-events:none;z-index:999;animation:floatUp .75s ease forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-55px) scale(.7)}}
+
+/* ── RESULT ── */
+.res-hero{background:linear-gradient(135deg,var(--s2),#1e1228);border:1px solid var(--bdr);border-radius:18px;padding:24px 18px;width:100%;text-align:center}
+.res-icon{font-size:2.8rem;margin-bottom:6px}
+.res-verdict{font-size:1.25rem;font-weight:900;margin-bottom:6px}
+.res-sub{font-size:.8rem;color:var(--muted);line-height:1.5}
+.res-coins{display:inline-flex;align-items:center;gap:5px;background:rgba(255,204,0,.1);border:1px solid rgba(255,204,0,.28);border-radius:30px;padding:7px 18px;margin-top:12px;font-family:'Space Mono',monospace;font-size:1rem;font-weight:700;color:var(--gold)}
+
+.stats4{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}
+.sbox{background:var(--s2);border:1px solid var(--bdr);border-radius:12px;padding:13px;text-align:center}
+.sv{font-family:'Space Mono',monospace;font-size:1.25rem;font-weight:700;display:block}
+.sl{font-size:.66rem;color:var(--muted);margin-top:3px}
+
+.dan-tbl{width:100%;background:var(--s2);border:1px solid var(--bdr);border-radius:13px;overflow:hidden}
+.dan-tbl-head{padding:11px 15px;font-size:.66rem;letter-spacing:2px;color:var(--muted);text-transform:uppercase;border-bottom:1px solid var(--bdr)}
+.dan-rows{padding:11px 15px;display:flex;flex-direction:column;gap:8px}
+.dan-row{display:flex;align-items:center;gap:9px}
+.dan-lbl{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--muted);width:28px;flex-shrink:0}
+.dan-bg{flex:1;height:8px;background:var(--bdr);border-radius:999px;overflow:hidden}
+.dan-fill{height:100%;border-radius:999px;transition:width .9s cubic-bezier(.23,1,.32,1)}
+.dan-t{font-family:'Space Mono',monospace;font-size:.66rem;width:38px;text-align:right;flex-shrink:0}
+.dan-bdg{font-size:.58rem;border-radius:5px;padding:2px 7px;font-weight:700;flex-shrink:0;min-width:42px;text-align:center}
+
+.btn-again{background:linear-gradient(135deg,var(--org),#c93);color:#fff;font-size:.98rem;padding:13px 0;width:100%;border-radius:12px;border:none;font-family:'Noto Sans KR',sans-serif;font-weight:700;cursor:pointer;transition:.15s;box-shadow:0 4px 16px rgba(255,107,53,.28)}
+.btn-again:active{filter:brightness(.88)}
+.btn-home2{background:transparent;border:1.5px solid var(--bdr);color:var(--muted);font-size:.86rem;padding:11px 0;width:100%;border-radius:12px;font-family:'Noto Sans KR',sans-serif;font-weight:600;cursor:pointer;transition:.15s}
+.btn-home2:hover{border-color:var(--teal);color:var(--teal)}
+
+/* FLASH */
+.flash{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .1s;z-index:90}
+.flash.on-ok{background:rgba(82,227,148,.07)}
+.flash.on-bad{background:rgba(255,95,109,.09)}
+</style>
+</head>
+<body>
+<div class="flash" id="flash"></div>
+
+<!-- ═══════════════════════════════
+     S0 · HOME
+═══════════════════════════════ -->
+<div class="screen" id="s0">
+  <div class="logo-wrap">
+    <div class="logo-title"><span class="logo-gugu">구구</span> <span class="logo-crash">크래쉬</span></div>
+    <div class="logo-en">Gugu Crash · Multiplication Master</div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">플레이어 추가</div>
+    <div class="card-body">
+      <div class="friend-add-row">
+        <input class="txt-inp" id="nameInp" placeholder="이름을 입력하세요" maxlength="12"/>
+        <button class="btn btn-gold btn-sm" onclick="addFriend()" style="width:auto;padding:0 16px">+ 추가</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">플레이어 목록</div>
+    <div class="card-body" id="friendList">
+      <div class="no-friends" id="noFriends">이름을 입력해서 플레이어를 추가해 보세요! 👆</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     S1 · PROFILE / STAGE
+═══════════════════════════════ -->
+<div class="screen hide" id="s1">
+  <div class="profile-hero">
+    <div class="p-avatar" id="pAv">🎮</div>
+    <div class="p-name" id="pNm">—</div>
+    <div class="p-coins" id="pCo">0 🪙</div>
+    <div class="p-cash" id="pCash">현금환산 ₩0</div>
+  </div>
+
+  <div style="width:100%">
+    <div style="font-size:.7rem;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;font-weight:500">퀘스트 선택</div>
+    <div class="stage-grid" id="stageGrid"></div>
+  </div>
+
+  <button class="btn btn-ghost" style="width:100%" onclick="goHome()">← 홈으로</button>
+</div>
+
+<!-- ═══════════════════════════════
+     S2 · GAME
+═══════════════════════════════ -->
+<div class="screen hide" id="s2">
+  <div class="topbar">
+    <span class="g-user" id="gUser">—</span>
+    <div class="coin-live">🪙 <span id="coinLive">0</span></div>
+  </div>
+
+  <div class="prog-wrap"><div class="prog-fill" id="gProg" style="width:0%"></div></div>
+
+  <div class="enc-banner" id="encBanner">💪 할 수 있어! 집중하자!</div>
+
+  <div class="q-card">
+    <div class="q-meta" id="qMeta">문제 1 / 40</div>
+    <div class="q-text" id="qText"><span class="hl">?</span> × <span class="hl">?</span> = ?</div>
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar" style="width:100%"></div></div>
+    <div class="hint-msg" id="hintMsg"></div>
+    <div class="matrix-wrap" id="matWrap"></div>
+  </div>
+
+  <div class="ans-display empty" id="ansDisplay">?</div>
+
+  <!-- numpad -->
+  <div class="numpad" id="numpad">
+    <div class="nk" data-v="7">7</div>
+    <div class="nk" data-v="8">8</div>
+    <div class="nk" data-v="9">9</div>
+    <div class="nk" data-v="4">4</div>
+    <div class="nk" data-v="5">5</div>
+    <div class="nk" data-v="6">6</div>
+    <div class="nk" data-v="1">1</div>
+    <div class="nk" data-v="2">2</div>
+    <div class="nk" data-v="3">3</div>
+    <div class="nk nk-del" data-v="del">⌫</div>
+    <div class="nk" data-v="0">0</div>
+    <div class="nk nk-enter" data-v="enter">확인 ↵</div>
+  </div>
+
+  <div class="fb-row">
+    <span class="fb-l" id="fbL"></span>
+    <span class="fb-r" id="fbR"></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     S3 · RESULT
+═══════════════════════════════ -->
+<div class="screen hide" id="s3">
+  <div class="res-hero">
+    <div class="res-icon" id="rIcon">🏆</div>
+    <div class="res-verdict" id="rVerdict">—</div>
+    <div class="res-sub" id="rSub">—</div>
+    <div class="res-coins" id="rCoins">🪙 +0 코인</div>
+  </div>
+  <div class="stats4">
+    <div class="sbox"><span class="sv" id="rScore" style="color:var(--gold)">—</span><span class="sl">정답 / 전체</span></div>
+    <div class="sbox"><span class="sv" id="rAcc" style="color:var(--grn)">—</span><span class="sl">정답률</span></div>
+    <div class="sbox"><span class="sv" id="rAvg" style="color:var(--org)">—</span><span class="sl">평균 응답</span></div>
+    <div class="sbox"><span class="sv" id="rFast" style="color:var(--teal)">—</span><span class="sl">최고 속도</span></div>
+  </div>
+  <div class="dan-tbl">
+    <div class="dan-tbl-head">단별 분석</div>
+    <div class="dan-rows" id="rDanRows"></div>
+  </div>
+  <button class="btn-again" onclick="playAgain()">🔥 다시 도전!</button>
+  <button class="btn-home2" onclick="goHome()">← 홈으로</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════
+const COIN_PER_Q = 5;   // 5원 per correct answer
+const COIN_TO_WON = 1;  // 1코인 = 1원 (코인=현금)
+const TOTAL_Q = 40;
+const TIME_MS = 30000;
+
+const STAGES = [
+  { id:'e1',  name:'입문 – 2·5단',    dans:[2,5],                   desc:'패턴이 뚜렷한 두 단!' },
+  { id:'e2',  name:'입문 – 2·4단',    dans:[2,4],                   desc:'짝수의 리듬을 느껴봐요' },
+  { id:'e3',  name:'입문 – 3·6단',    dans:[3,6],                   desc:'3의 배수 패밀리!' },
+  { id:'b1',  name:'초급 – 2~6단',    dans:[2,3,4,5,6],             desc:'기초 5단 한꺼번에 도전!' },
+  { id:'m1',  name:'중급 – 4·8단',    dans:[4,8],                   desc:'4단을 알면 8단도 보여요' },
+  { id:'m2',  name:'중급 – 6·9단',    dans:[6,9],                   desc:'헷갈리기 쉬운 두 단' },
+  { id:'m3',  name:'중급 – 7·8단',    dans:[7,8],                   desc:'가장 어려운 콤보!' },
+  { id:'m4',  name:'중급 – 7단',      dans:[7],                     desc:'7단 집중 특훈!' },
+  { id:'m5',  name:'중급 – 8단',      dans:[8],                     desc:'8단 집중 특훈!' },
+  { id:'h1',  name:'고급 – 6~9단',    dans:[6,7,8,9],               desc:'상급 4단 완전 정복' },
+  { id:'ms',  name:'마스터 – 2~9단',  dans:[2,3,4,5,6,7,8,9],      desc:'구구단 완전 정복! 최종 보스' },
+];
+
+const ENCS = [
+  '💪 할 수 있어! 집중하자!','🔥 좋아, 이 기세로 가자!','⚡ 완벽해! 계속 달리자!',
+  '🌟 대단한데? 멈추지 마!','🚀 거의 다 왔어, 달리자!','💎 넌 구구단 천재야!',
+  '🎯 집중! 정확하게!','😤 더 빠르게, 더 강하게!'
+];
+
+const AVATARS = ['🦊','🐯','🦁','🐸','🐼','🐙','🦋','🐉','🦄','🐻'];
+function avatarFor(n){ return AVATARS[n.charCodeAt(0)%AVATARS.length]; }
+
+// ═══════════════════════════════════════
+//  STORAGE
+// ═══════════════════════════════════════
+function loadDB(){ try{ return JSON.parse(localStorage.getItem('gugucr2')||'{}'); }catch(e){ return {}; } }
+function saveDB(){ localStorage.setItem('gugucr2', JSON.stringify(DB)); }
+let DB = loadDB();
+function getUser(n){ if(!DB[n]) DB[n]={coins:0,cleared:[]}; return DB[n]; }
+
+// ═══════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════
+let curUser = null, curStage = null;
+function showScreen(id){ ['s0','s1','s2','s3'].forEach(s=>document.getElementById(s).classList.toggle('hide',s!==id)); window.scrollTo(0,0); }
+function goHome(){ renderHome(); showScreen('s0'); }
+function goProfile(name){ curUser=name; renderProfile(); showScreen('s1'); }
+
+// ═══════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════
+function renderHome(){
+  const fl=document.getElementById('friendList');
+  fl.querySelectorAll('.friend-card').forEach(c=>c.remove());
+  const names=Object.keys(DB);
+  document.getElementById('noFriends').style.display=names.length?'none':'block';
+  names.forEach(name=>{
+    const u=getUser(name);
+    const cleared=u.cleared||[];
+    let topStage='퀘스트 없음';
+    for(let i=STAGES.length-1;i>=0;i--){ if(cleared.includes(STAGES[i].id)){ topStage=STAGES[i].name; break; } }
+    const c=document.createElement('div');
+    c.className='friend-card';
+    c.innerHTML=`
+      <div style="display:flex;align-items:center;gap:9px">
+        <span style="font-size:1.4rem">${avatarFor(name)}</span>
+        <div>
+          <div class="friend-name">${esc(name)}</div>
+          <div class="friend-meta">최고: <span class="friend-stage">${esc(topStage)}</span></div>
+        </div>
+      </div>
+      <div style="text-align:right">
+        <div class="friend-coins">💰 ₩${(u.coins||0).toLocaleString()}</div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:5px" onclick="delFriend(event,'${escJ(name)}')">삭제</button>
+      </div>`;
+    c.addEventListener('click',e=>{ if(!e.target.closest('button')) goProfile(name); });
+    fl.appendChild(c);
+  });
+}
+
+function addFriend(){
+  const inp=document.getElementById('nameInp');
+  const name=inp.value.trim();
+  if(!name){ inp.focus(); return; }
+  if(DB[name]){ alert(`"${name}" 님은 이미 있어요!`); return; }
+  getUser(name); saveDB(); inp.value=''; renderHome();
+}
+function delFriend(e,name){
+  e.stopPropagation();
+  if(!confirm(`"${name}" 님을 삭제할까요?`)) return;
+  delete DB[name]; saveDB(); renderHome();
+}
+document.getElementById('nameInp').addEventListener('keydown',e=>{ if(e.key==='Enter') addFriend(); });
+
+// ═══════════════════════════════════════
+//  PROFILE
+// ═══════════════════════════════════════
+function renderProfile(){
+  const u=getUser(curUser);
+  document.getElementById('pAv').textContent=avatarFor(curUser);
+  document.getElementById('pNm').textContent=curUser;
+  document.getElementById('pCo').textContent=`₩${(u.coins||0).toLocaleString()}`;
+  document.getElementById('pCash').textContent=`문제당 5원 · 40문제 = 200원`;
+  const cleared=u.cleared||[];
+  const grid=document.getElementById('stageGrid');
+  grid.innerHTML='';
+  STAGES.forEach(st=>{
+    const done=cleared.includes(st.id);
+    const btn=document.createElement('div');
+    btn.className='stage-btn';
+    btn.innerHTML=`
+      <div>
+        <div class="stage-name">${esc(st.name)}</div>
+        <div class="stage-desc">${esc(st.desc)}</div>
+      </div>
+      <span class="stage-badge ${done?'badge-done':'badge-open'}">${done?'✓ 클리어':'도전!'}</span>`;
+    btn.addEventListener('click',()=>startGame(st));
+    grid.appendChild(btn);
+  });
+}
+
+// ═══════════════════════════════════════
+//  GAME
+// ═══════════════════════════════════════
+let gQs=[], gIdx=0, gRecs=[], gCoins=0;
+let gTmr=null, gStart=0;
+let typedStr='';
+
+function buildQs(dans){
+  const qs=[];
+  const per=Math.floor(TOTAL_Q/dans.length);
+  const extra=TOTAL_Q-per*dans.length;
+  dans.forEach((dan,i)=>{
+    const cnt=per+(i<extra?1:0);
+    const pool=[];
+    while(pool.length<cnt) for(let j=1;j<=9&&pool.length<cnt;j++) pool.push(j);
+    for(let k=pool.length-1;k>0;k--){ const r=Math.floor(Math.random()*(k+1));[pool[k],pool[r]]=[pool[r],pool[k]]; }
+    pool.slice(0,cnt).forEach(b=>qs.push({dan,a:dan,b}));
+  });
+  for(let i=qs.length-1;i>0;i--){ const r=Math.floor(Math.random()*(i+1));[qs[i],qs[r]]=[qs[r],qs[i]]; }
+  return qs;
+}
+
+function startGame(st){
+  curStage=st;
+  const u=getUser(curUser);
+  gQs=buildQs(st.dans); gIdx=0; gRecs=[]; gCoins=0; typedStr='';
+  document.getElementById('gUser').textContent=curUser+' – '+st.name;
+  document.getElementById('coinLive').textContent='₩'+(u.coins||0);
+  showScreen('s2');
+  loadQ();
+}
+
+function loadQ(){
+  clearInterval(gTmr);
+  typedStr='';
+  const q=gQs[gIdx];
+  document.getElementById('qMeta').textContent=`문제 ${gIdx+1} / ${TOTAL_Q}`;
+  document.getElementById('qText').innerHTML=`<span class="hl">${q.a}</span> × <span class="hl">${q.b}</span> = ?`;
+  document.getElementById('gProg').style.width=`${(gIdx/TOTAL_Q)*100}%`;
+  document.getElementById('fbL').textContent='';
+  document.getElementById('fbR').textContent='';
+  document.getElementById('hintMsg').textContent='';
+  setDisplay('','empty');
+  if(gIdx%5===0) document.getElementById('encBanner').textContent=ENCS[Math.floor(gIdx/5)%ENCS.length];
+  renderMatrix(q);
+  enableNumpad(true);
+  startTmr();
+  gStart=performance.now();
+}
+
+function renderMatrix(q){
+  const wrap=document.getElementById('matWrap');
+  wrap.innerHTML='';
+  const total=q.a*q.b;
+  const lbl=document.createElement('div');
+  lbl.className='matrix-label';
+  lbl.textContent=`${q.a}행 × ${q.b}열 = ? 개`;
+  wrap.appendChild(lbl);
+  if(total<=36){
+    const grid=document.createElement('div');
+    grid.className='matrix-grid';
+    grid.style.gridTemplateColumns=`repeat(${q.b},20px)`;
+    for(let i=0;i<total;i++){
+      const cell=document.createElement('div');
+      cell.className='m-cell';
+      grid.appendChild(cell);
+    }
+    wrap.appendChild(grid);
+  } else {
+    // show as row groups
+    const gp=document.createElement('div');
+    gp.style.cssText='display:flex;flex-direction:column;gap:4px;align-items:center';
+    for(let r=0;r<q.a;r++){
+      const row=document.createElement('div');
+      row.style.cssText='display:flex;gap:3px';
+      for(let c=0;c<q.b;c++){
+        const cell=document.createElement('div');
+        cell.className='m-cell';
+        cell.style.cssText='width:16px;height:16px;font-size:.42rem';
+        row.appendChild(cell);
+      }
+      gp.appendChild(row);
+    }
+    wrap.appendChild(gp);
+  }
+}
+
+function startTmr(){
+  const bar=document.getElementById('timerBar');
+  const t0=performance.now();
+  let h5=false,h10=false;
+  gTmr=setInterval(()=>{
+    const el=performance.now()-t0;
+    const pct=Math.max(0,100-(el/TIME_MS)*100);
+    bar.style.width=pct+'%';
+    bar.style.background=pct>60?'var(--grn)':pct>30?'var(--ylw)':'var(--red)';
+    if(!h5&&el>=5000){ h5=true; document.getElementById('hintMsg').textContent='⏳ 천천히 생각해 보아요~'; }
+    if(!h10&&el>=10000){ h10=true; document.getElementById('hintMsg').textContent='💡 매트릭스를 하나씩 세어 보아요!'; }
+    if(el>=TIME_MS){ clearInterval(gTmr); autoFail(); }
+  },80);
+}
+
+// ── NUMPAD ──
+document.getElementById('numpad').addEventListener('click',e=>{
+  const key=e.target.closest('.nk');
+  if(!key) return;
+  const v=key.dataset.v;
+  // press animation
+  key.classList.add('pressed');
+  setTimeout(()=>key.classList.remove('pressed'),120);
+  handleKey(v);
+});
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('s2').classList.contains('hide')) return;
+  if(e.key>='0'&&e.key<='9') handleKey(e.key);
+  else if(e.key==='Backspace') handleKey('del');
+  else if(e.key==='Enter') handleKey('enter');
+});
+
+function handleKey(v){
+  if(document.getElementById('ansDisplay').classList.contains('ok')||
+     document.getElementById('ansDisplay').classList.contains('bad')) return;
+  if(v==='del'){ typedStr=typedStr.slice(0,-1); }
+  else if(v==='enter'){ submitAns(); return; }
+  else { if(typedStr.length>=3) return; typedStr+=v; }
+  setDisplay(typedStr||'',typedStr?'':'empty');
+}
+
+function setDisplay(val,cls){
+  const el=document.getElementById('ansDisplay');
+  el.textContent=val||'?';
+  el.className='ans-display '+(cls||'');
+}
+
+function enableNumpad(on){
+  document.getElementById('numpad').style.opacity=on?'1':'0.4';
+  document.getElementById('numpad').style.pointerEvents=on?'auto':'none';
+}
+
+function submitAns(){
+  if(!typedStr) return;
+  clearInterval(gTmr);
+  const ms=performance.now()-gStart;
+  const q=gQs[gIdx];
+  const correct=parseInt(typedStr)===q.a*q.b;
+  gRecs.push({dan:q.dan,a:q.a,b:q.b,correct,ms});
+  setDisplay(typedStr, correct?'ok':'bad');
+  enableNumpad(false);
+  if(correct){
+    gCoins+=COIN_PER_Q;
+    const u=getUser(curUser);
+    u.coins=(u.coins||0)+COIN_PER_Q;
+    saveDB();
+    const cl=document.getElementById('coinLive');
+    cl.textContent='₩'+u.coins;
+    cl.classList.remove('coin-bump'); void cl.offsetWidth; cl.classList.add('coin-bump');
+    spawnCoin();
+  }
+  const fbL=document.getElementById('fbL');
+  if(correct){ fbL.style.color='var(--grn)'; fbL.textContent='✓ 정답!'; }
+  else { fbL.style.color='var(--red)'; fbL.textContent=`✗ 정답: ${q.a*q.b}`; }
+  document.getElementById('fbR').textContent=`${(ms/1000).toFixed(1)}s`;
+  doFlash(correct);
+  setTimeout(nextQ, correct?380:750);
+}
+
+function autoFail(){
+  const q=gQs[gIdx];
+  gRecs.push({dan:q.dan,a:q.a,b:q.b,correct:false,ms:TIME_MS});
+  setDisplay('⏱','bad');
+  enableNumpad(false);
+  const fbL=document.getElementById('fbL');
+  fbL.style.color='var(--red)'; fbL.textContent=`⏱ 시간초과! 정답: ${q.a*q.b}`;
+  doFlash(false);
+  setTimeout(nextQ,900);
+}
+
+function nextQ(){ gIdx++; if(gIdx>=TOTAL_Q) showResult(); else loadQ(); }
+
+function doFlash(ok){
+  const el=document.getElementById('flash');
+  el.className='flash '+(ok?'on-ok':'on-bad');
+  setTimeout(()=>el.className='flash',130);
+}
+
+function spawnCoin(){
+  const el=document.createElement('div');
+  el.className='coin-float';
+  el.textContent='+5원';
+  el.style.left=(20+Math.random()*55)+'vw';
+  el.style.top='52vh';
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),800);
+}
+
+// ═══════════════════════════════════════
+//  RESULT
+// ═══════════════════════════════════════
+function showResult(){
+  clearInterval(gTmr);
+  const u=getUser(curUser);
+  const tot=gRecs.length;
+  const cor=gRecs.filter(r=>r.correct).length;
+  const acc=cor/tot;
+  const avgMs=gRecs.reduce((s,r)=>s+r.ms,0)/tot;
+  const fastMs=Math.min(...gRecs.map(r=>r.ms));
+
+  const isMaster=avgMs<=2500&&acc>=0.80;
+  const isGood=avgMs<=4500&&acc>=0.65;
+
+  let icon,verdict,sub;
+  if(isMaster){
+    icon='🏆'; verdict='마스터 달성!';
+    sub=`평균 ${(avgMs/1000).toFixed(1)}초 · 정확도 ${Math.round(acc*100)}%\n완벽하게 암기했어요! 다음 단계도 도전해봐요.`;
+    const cl=u.cleared||[]; if(!cl.includes(curStage.id)){ cl.push(curStage.id); u.cleared=cl; saveDB(); }
+  } else if(isGood){
+    icon='👍'; verdict='조금만 더 노력하면 마스터!';
+    sub=`평균 속도를 2.5초 이하로 줄여보세요.\n거의 다 왔어요! 한 번 더 도전!`;
+  } else {
+    icon='📚'; verdict='조금 더 연습해봐요!';
+    sub=`정확도와 속도를 함께 키우면\n반드시 마스터가 될 수 있어요!`;
+  }
+  document.getElementById('rIcon').textContent=icon;
+  document.getElementById('rVerdict').textContent=verdict;
+  document.getElementById('rSub').textContent=sub;
+  document.getElementById('rCoins').textContent=`💰 +₩${gCoins} 획득 (총 ₩${u.coins})`;
+  document.getElementById('rScore').textContent=`${cor}/${tot}`;
+  document.getElementById('rAcc').textContent=Math.round(acc*100)+'%';
+  document.getElementById('rAvg').textContent=(avgMs/1000).toFixed(2)+'s';
+  document.getElementById('rFast').textContent=(fastMs/1000).toFixed(2)+'s';
+
+  // per-dan
+  const rows=document.getElementById('rDanRows');
+  rows.innerHTML='';
+  const dans=[...new Set(gRecs.map(r=>r.dan))].sort((a,b)=>a-b);
+  dans.forEach(dan=>{
+    const rs=gRecs.filter(r=>r.dan===dan);
+    const dAcc=rs.filter(r=>r.correct).length/rs.length;
+    const dAvg=rs.reduce((s,r)=>s+r.ms,0)/rs.length;
+    let col,bg,bl;
+    if(dAcc>=0.8&&dAvg<=2500){col='var(--grn)';bg='rgba(82,227,148,.14)';bl='마스터';}
+    else if(dAcc>=0.65&&dAvg<=4500){col='var(--ylw)';bg='rgba(255,224,102,.12)';bl='거의!';}
+    else{col='var(--red)';bg='rgba(255,95,109,.14)';bl='연습↑';}
+    const bw=Math.max(5,Math.round((1-dAvg/TIME_MS)*100));
+    const row=document.createElement('div');
+    row.className='dan-row';
+    row.innerHTML=`
+      <span class="dan-lbl">${dan}단</span>
+      <div class="dan-bg"><div class="dan-fill" data-w="${bw}" style="width:0%;background:${col}"></div></div>
+      <span class="dan-t" style="color:${col}">${(dAvg/1000).toFixed(1)}s</span>
+      <span class="dan-bdg" style="color:${col};background:${bg}">${bl}</span>`;
+    rows.appendChild(row);
+  });
+  setTimeout(()=>document.querySelectorAll('.dan-fill').forEach(b=>b.style.width=b.dataset.w+'%'),100);
+  showScreen('s3');
+}
+
+function playAgain(){ startGame(curStage); }
+
+// ═══════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function escJ(s){ return s.replace(/\\/g,'\\\\').replace(/'/g,"\\'"); }
+
+// init
+renderHome();
+</script>
+</body>
+</html>
